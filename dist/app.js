@@ -18,7 +18,12 @@ const lessons = [
     ['What did you finish yesterday?', 'I finished the first draft.', 'Tôi đã hoàn thành bản nháp đầu tiên.'],
     ['What are you working on today?', 'I am reviewing the feedback.', 'Tôi đang xem lại phản hồi.'],
     ['Do you have any blockers?', 'I am waiting for approval.', 'Tôi đang chờ phê duyệt.']
-  ], 'How would you explain a delay to your team?']
+  ], 'How would you explain a delay to your team?'],
+  ['Phỏng vấn', ['experience|kinh nghiệm', 'strength|điểm mạnh', 'role|vị trí'], [
+    ['Tell me about yourself.', 'I have experience working with cross-functional teams.', 'Tôi có kinh nghiệm làm việc với các nhóm đa chức năng.'],
+    ['What is one of your strengths?', 'My main strength is problem-solving.', 'Điểm mạnh chính của tôi là giải quyết vấn đề.'],
+    ['Why are you interested in this role?', 'I want to grow in this role.', 'Tôi muốn phát triển trong vị trí này.']
+  ], 'Tell me about a project you are proud of.']
 ];
 
 const cards = [
@@ -49,10 +54,17 @@ const cards = [
     ['deadline', '/ˈded.laɪn/', 'hạn chót', 'We can still meet the deadline.'],
     ['clarify', '/ˈkler.ə.faɪ/', 'làm rõ', 'Could you clarify that requirement?'],
     ['follow up', '/ˌfɑː.loʊ ˈʌp/', 'trao đổi tiếp để làm rõ', 'I’ll follow up with the client this afternoon.']
+  ],
+  [
+    ['experience', '/ɪkˈspɪr.i.əns/', 'kinh nghiệm', 'I have three years of experience.'],
+    ['strength', '/streŋθ/', 'điểm mạnh', 'Communication is my biggest strength.'],
+    ['role', '/roʊl/', 'vị trí, vai trò', 'I’m interested in this role.'],
+    ['challenge', '/ˈtʃæl.ɪndʒ/', 'thử thách', 'Tell me about a challenge you faced.'],
+    ['achievement', '/əˈtʃiːv.mənt/', 'thành tích', 'What is your proudest achievement?']
   ]
 ];
 const stages = ['Từ vựng cốt lõi', 'Mẫu câu tự nhiên', 'Giao tiếp cơ bản', 'Giao tiếp chuyên sâu'];
-const stageHints = ['Nghe và đọc thử', 'Luyện nhại giọng', 'Đóng vai theo mẫu', 'Trả lời câu hỏi mở'];
+const stageHints = ['Nghe & luyện phát âm từ', 'Nhại giọng (Shadowing)', 'Hội thoại bám sát mẫu câu', 'Mở rộng & sửa phát âm/ngữ pháp'];
 const topics = document.querySelector('#topics');
 const panel = document.querySelector('#lesson');
 const progress = document.querySelector('#progress');
@@ -60,6 +72,8 @@ let stage = 0;
 let turn = 0;
 let version = 0;
 let recognition;
+let autoRead = true;
+const rateControl = document.querySelector('#rate');
 let completed = new Set();
 try { completed = new Set(JSON.parse(localStorage.getItem('englit-progress') || '[]')); } catch {}
 
@@ -70,7 +84,7 @@ function add(parent, tag, content) {
   return node;
 }
 
-function speak(text, rate = 0.88) {
+function speak(text, rate = Number(rateControl.value)) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
@@ -97,7 +111,7 @@ function normalize(text) {
 }
 
 function practice(parent, target, status) {
-  const control = button(parent, 'Đọc thử', () => {
+  const control = button(parent, '🎙', () => {
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech) { status.textContent = 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói.'; return; }
     recognition?.abort();
@@ -137,32 +151,44 @@ function render() {
   recognition = undefined;
   window.speechSynthesis?.cancel();
   panel.replaceChildren();
-  topicButtons.forEach((control, index) => control.setAttribute('aria-pressed', index === Number(topics.value)));
+  topicButtons.forEach((control, index) => control.setAttribute('aria-pressed', topicOrder[index] === Number(topics.value)));
   tabButtons.forEach((control, index) => control.setAttribute('aria-pressed', index === stage));
-  const [name, , lines, discussion] = lessons[Number(topics.value)];
-  add(panel, 'h2', stages[stage] + ' · ' + name);
+  const [, , lines, discussion] = lessons[Number(topics.value)];
+  document.querySelector('#current-topic').textContent = 'Đang học: ' + topics.selectedOptions[0].textContent;
+  const intro = add(panel, 'div', '');
+  intro.className = 'lesson-intro';
+  const introText = add(intro, 'div', '');
+  const titles = ['Làm chủ 5 từ khóa cốt lõi', 'Luyện nhại các mẫu câu tự nhiên', 'Giao tiếp cơ bản theo mẫu', 'Giao tiếp chuyên sâu'];
+  add(introText, 'h2', 'Cấp độ ' + (stage + 1) + ': ' + titles[stage]);
   progress.textContent = 'Đã hoàn thành ' + completed.size + '/' + lessons.length * stages.length + ' phần trên thiết bị này.';
   if (stage < 2) {
     const items = stage === 0 ? cards[Number(topics.value)] : lines.map(([, line, meaning]) => [line, '', meaning]);
     const list = add(panel, 'ul', '');
     list.className = 'lesson-cards';
-    add(panel, 'p', '');
+    add(introText, 'p', 'Hãy bấm loa để nghe mẫu, sau đó bấm micro để đọc thử.');
+    button(intro, 'Sang Cấp độ ' + (stage + 2) + ' →', () => { save(); stage++; turn = 0; render(); }).className = 'primary';
     for (const [english, ipa, vietnamese, example] of items) {
       const item = add(list, 'li', '');
-      add(item, 'h3', english).lang = 'en';
-      if (ipa) add(item, 'span', ipa).className = 'ipa';
-      add(item, 'p', vietnamese);
-      if (example) add(item, 'blockquote', example).lang = 'en';
-      const actions = add(item, 'div', '');
+      const head = add(item, 'div', '');
+      head.className = 'card-head';
+      const word = add(head, 'div', '');
+      add(word, 'h3', english).lang = 'en';
+      if (ipa) add(word, 'span', ipa).className = 'ipa';
+      const actions = add(head, 'div', '');
       actions.className = 'row';
-      button(actions, 'Nghe mẫu', () => speak(english));
-      if (example) button(actions, 'Nghe câu', () => speak(example));
+      button(actions, '🔊', () => speak(english)).setAttribute('aria-label', 'Nghe phát âm mẫu: ' + english);
+      add(item, 'p', vietnamese);
+      if (example) {
+        const box = add(item, 'div', '');
+        box.className = 'example';
+        add(box, 'blockquote', '“' + example + '”').lang = 'en';
+        button(box, 'Nghe câu', () => speak(example));
+      }
       const status = add(item, 'p', '');
       status.setAttribute('aria-live', 'polite');
       practice(actions, english, status);
     }
     add(panel, 'p', 'Đọc thử so sánh lời nhận dạng với mẫu. Kết quả phụ thuộc vào micro và trình duyệt.').className = 'speech-note';
-    button(panel, 'Hoàn thành phần này', () => { save(); stage++; turn = 0; render(); }).className = 'primary';
     return;
   }
   const [question, example] = lines[turn % lines.length];
@@ -214,7 +240,10 @@ function render() {
       panel.replaceChildren();
       add(panel, 'h2', 'Hoàn thành buổi luyện');
       button(panel, stage === 2 ? 'Luyện nói mở rộng' : 'Luyện lại', () => { stage = 3; turn = 0; render(); });
-    } else render();
+    } else {
+      render();
+      if (autoRead) speak(stage === 2 ? lines[turn][0] : questions[turn]);
+    }
   });
   next.hidden = true;
   input.addEventListener('input', () => { next.hidden = true; feedback.textContent = ''; });
@@ -230,16 +259,37 @@ function render() {
   });
 }
 
-lessons.forEach(([name], index) => { add(topics, 'option', name).value = String(index); });
+const topicLabels = ['Daily Coffee & Small Talk', 'System Requirements & Client', 'Travel & Airport Check-in', 'IT & BA Daily Standup', 'Job Interview & Career'];
+const topicOrder = [3, 0, 1, 2, 4];
+topicLabels.forEach((name, index) => { add(topics, 'option', name).value = String(index); });
+topics.value = String(topicOrder[0]);
 topics.addEventListener('change', () => { turn = 0; render(); });
 const tabButtons = stages.map((name, index) => button(document.querySelector('nav'), name, () => {
   stage = index; turn = 0; render();
 }));
-tabButtons.forEach((control, index) => add(control, 'small', stageHints[index]));
-const topicButtons = lessons.map(([name], index) => button(document.querySelector('#topic-buttons'), name, () => {
+tabButtons.forEach((control, index) => {
+  const top = add(control, 'div', 'Cấp độ ' + (index + 1));
+  top.className = 'level-top';
+  add(top, 'b', String(index + 1));
+  control.prepend(top);
+  add(control, 'small', stageHints[index]);
+});
+const topicButtons = topicOrder.map(index => button(document.querySelector('#topic-buttons'), topicLabels[index], () => {
   topics.value = String(index);
   turn = 0;
   render();
 }));
+const auto = document.querySelector('#auto');
+auto.addEventListener('click', () => {
+  autoRead = !autoRead;
+  auto.textContent = '♬ Tự đọc: ' + (autoRead ? 'Bật' : 'Tắt');
+});
+document.querySelector('#settings').addEventListener('click', () => document.querySelector('#preferences').showModal());
+document.querySelector('#custom-topic').addEventListener('submit', event => {
+  event.preventDefault();
+  const status = document.querySelector('#topic-status');
+  status.hidden = false;
+  status.textContent = 'Tính năng tạo bài tùy chỉnh đang chờ kết nối AI. Bạn có thể chọn một bài có sẵn phía trên.';
+});
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -1,0 +1,23 @@
+body{background:#f8fafc;color:#1e293b;font-family:Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#fff;color:#0f172a;padding:0;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 2px #0f172a0d}
+.header-inner{max-width:64rem;margin:auto;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem}
+.brand{display:flex;gap:.625rem;align-items:center}.brand-icon{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:1rem;background:#4f46e5;color:#fff;font-size:1.2rem;box-shadow:0 2px 4px #4f46e555}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}.brand h1 span,#auto{color:#4f46e5}.brand p{color:#64748b;font-size:.75rem;margin:.28rem 0 0}
+main{width:100%;max-width:64rem;padding:1.25rem 1rem;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem}
+button,input,select{border-color:#e2e8f0;border-radius:.75rem;font-size:.875rem}button{font-weight:600}button:hover{background:#f1f5f9}button[aria-pressed=true],button.primary{background:#4f46e5;border-color:#4f46e5;color:white}
+#auto{background:#f8fafc}header button{padding:.625rem;white-space:nowrap}
+.topic-panel,.lesson-cards li{background:white;border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;box-shadow:0 1px 2px #0f172a0d}
+.topic-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.875rem}
+#current-topic{background:#eef2ff;color:#4338ca;padding:.3rem .625rem;border-radius:999px;font-size:.75rem;font-weight:600}
+.topics{flex-wrap:nowrap;overflow:auto;scrollbar-width:none;gap:.5rem;margin:.75rem 0;padding-bottom:.5rem}.topics button{white-space:nowrap;background:#f8fafc;padding:.5rem .875rem}.topics button[aria-pressed=true]{background:#4f46e5}
+#custom-topic input{flex:1;min-width:10rem;background:#f8fafc}#topic-status,#progress{margin:0;color:#64748b;font-size:.8rem}
+nav{margin:0;gap:.75rem;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{padding:.875rem;border:2px solid #e2e8f0;border-radius:1rem;color:#334155;background:#fff}nav button[aria-pressed=true]{box-shadow:0 3px 8px #e0e7ff}
+.level-top{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+.level-top b{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#eef2ff;color:#4338ca}nav button[aria-pressed=true] b{background:#ffffff33;color:#fff}nav small{font-size:.6875rem;opacity:.85}
+article{background:transparent;border:0;padding:0}.lesson-intro{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:1rem;background:#eef2ff;border:1px solid #e0e7ff;border-radius:1rem}
+.lesson-intro h2{font-size:1rem;color:#1e1b4b;margin:0}.lesson-intro p{color:#4338ca;font-size:.875rem;margin:.35rem 0 0}.lesson-intro button{white-space:nowrap}
+.lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.875rem}.lesson-cards h3{font-size:1.125rem}.lesson-cards .ipa{font-size:.8125rem;color:#6366f1}.card-head{display:flex;justify-content:space-between;gap:.5rem}.card-head .row{margin:0;flex-wrap:nowrap}
+.card-head button:first-child{background:#eef2ff;color:#4338ca}.card-head button{background:#f1f5f9;border:0;padding:.75rem}.example{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:#f8fafc;border:1px solid #f1f5f9;border-radius:.75rem;padding:.625rem;font-size:.75rem}.example button{font-size:.75rem;border:0;background:transparent;color:#4f46e5;white-space:nowrap;padding:0}.lesson-cards blockquote{margin:0}
+dialog{border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;color:#1e293b}dialog::backdrop{background:#0f172a80}
+@media(max-width:767px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-cards{grid-template-columns:1fr}}
+@media(max-width:639px){.topic-panel,.lesson-cards li{padding:1rem}.topic-heading,.lesson-intro{align-items:flex-start;flex-direction:column}#custom-topic{flex-direction:column}header button{font-size:.75rem}.header-inner .row{gap:.35rem}.brand h1{font-size:1.125rem}}

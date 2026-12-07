@@ -2,8 +2,8 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123e39">
-<title>Englit · Luyện nói tiếng Anh</title>
+<meta name="theme-color" content="#f8fafc">
+<title>SpeakAI Coach · Luyện nói tiếng Anh</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf4f1;color:#18332d;font:1rem system-ui,sans-serif}header{background:#123e39;color:#fff;padding:2.5rem max(5vw,calc((100vw - 56rem)/2));}header strong{color:#aef3c5;letter-spacing:.13em}h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4rem 0}header p{margin:0;color:#e2eee8}main{width:min(90%,56rem);margin:1.5rem auto}nav,.row{display:flex;flex-wrap:wrap;gap:.6rem}nav{margin:1rem 0}button,select,input{font:inherit;border:1px solid #9cb9ad;border-radius:.7rem;padding:.75rem;background:white;color:inherit}button{cursor:pointer}button:hover{background:#dceee5}button[aria-pressed=true],button.primary{background:#19664e;color:white}article{background:white;border:1px solid #c7ded5;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}li{padding:.65rem 0}small{font-size:.875rem}#answer{flex:1;min-width:12rem}#feedback{white-space:pre-wrap}label{display:inline-block;margin-right:.6rem}h2{margin-top:0}
@@ -11,13 +11,20 @@
 <style>
 body{background:#eff3fa;color:#17233d}header{background:#172743}header strong{color:#a9c6ff}header p{color:#dfebff}.topics{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{text-align:left;font-weight:650}nav small{display:block;margin-top:.25rem;font-weight:400}button,select,input,article{border-color:#bccae0}button[aria-pressed=true],button.primary{background:#244fa6;color:white}button:hover{background:#e4ecfd}.lesson-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;padding:0;list-style:none}.lesson-cards li{border:1px solid #d4dff1;background:#f7faff;border-radius:.8rem;padding:1rem}.lesson-cards h3{margin:0}.ipa{color:#475c82}.lesson-cards .row{margin-top:.75rem}.lesson-cards button{padding:.55rem}.lesson-cards p{margin:.55rem 0}.lesson-cards blockquote{margin:.75rem 0;font-style:italic}.speech-note{font-size:.9rem;color:#475c82}@media(max-width:650px){nav{grid-template-columns:repeat(2,1fr)}}
 </style>
-<header><strong>ENGLIT</strong><h1>Luyện nói tiếng Anh</h1><p>Chọn tình huống, nghe mẫu và tập phản xạ qua bốn cấp độ.</p></header>
+<link rel="stylesheet" href="./coach.css">
+<header><div class="header-inner"><div class="brand"><span class="brand-icon" aria-hidden="true">🎙</span><div><h1>SpeakAI<span> Coach</span></h1><p>Lộ trình giao tiếp &amp; sửa phát âm 4 cấp độ</p></div></div><div class="row"><button id="auto" type="button">♬ Tự đọc: Bật</button><button id="settings" type="button">⚙ Cài đặt</button></div></div></header>
 <main>
-<label for="topics">Chủ đề luyện tập</label><select id="topics"></select>
+<section class="topic-panel">
+<div class="topic-heading"><strong>Bước 1: Chọn chủ đề luyện tập</strong><span id="current-topic"></span></div>
+<select id="topics" aria-label="Chủ đề luyện tập" hidden></select>
 <div class="topics" id="topic-buttons"></div>
-<nav aria-label="Cấp độ luyện tập"></nav>
+<form id="custom-topic" class="row"><input name="topic" aria-label="Chủ đề tùy chỉnh" placeholder="Hoặc nhập chủ đề bất kỳ (VD: Phỏng vấn BA, Đàm phán lương, Đặt phòng khách sạn...)"><button class="primary">✦ Tạo bài học AI</button></form>
+<p id="topic-status" role="status" hidden></p>
+</section>
+<nav aria-label="Cấp độ học"></nav>
 <article id="lesson"></article>
 <p id="progress"></p>
 </main>
+<dialog id="preferences"><form method="dialog"><h2>Cài đặt Giọng đọc &amp; AI</h2><label for="rate">Tốc độ giọng đọc</label><select id="rate"><option value=".75">0.75x (Chậm)</option><option value="1" selected>1.0x (Chuẩn)</option><option value="1.2">1.2x (Nhanh)</option></select><p>Bài học tùy chỉnh cần kết nối dịch vụ AI.</p><button class="primary">Lưu cài đặt</button></form></dialog>
 <script type="module" src="./app.js"></script>
 </html>
