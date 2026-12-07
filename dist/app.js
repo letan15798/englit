@@ -21,7 +21,38 @@ const lessons = [
   ], 'How would you explain a delay to your team?']
 ];
 
-const stages = ['Từ vựng', 'Nghe và nhại', 'Hội thoại mẫu', 'Nói mở rộng'];
+const cards = [
+  [
+    ['latte', '/ˈlɑː.teɪ/', 'cà phê sữa', 'Could I get a latte, please?'],
+    ['iced', '/aɪst/', 'có đá', 'I’d like an iced coffee.'],
+    ['to go', '/tə ˈɡoʊ/', 'mang đi', 'Can I get that to go?'],
+    ['oat milk', '/ˈoʊt mɪlk/', 'sữa yến mạch', 'Do you have oat milk?'],
+    ['decaf', '/ˈdiː.kæf/', 'ít hoặc không có caffeine', 'Can you make it decaf?']
+  ],
+  [
+    ['work', '/wɝːk/', 'làm việc', 'I work in sales.'],
+    ['live', '/lɪv/', 'sống', 'I live near the city center.'],
+    ['free time', '/ˌfriː ˈtaɪm/', 'thời gian rảnh', 'I cook in my free time.'],
+    ['originally', '/əˈrɪdʒ.ə.nəl.i/', 'vốn dĩ, quê gốc', 'I’m originally from Da Nang.'],
+    ['get to know', '/ɡet tə noʊ/', 'làm quen', 'I’d like to get to know my new coworkers.']
+  ],
+  [
+    ['reservation', '/ˌrez.ɚˈveɪ.ʃən/', 'đặt phòng', 'I have a reservation for two nights.'],
+    ['check in', '/ˌtʃek ˈɪn/', 'nhận phòng', 'Can I check in early?'],
+    ['breakfast', '/ˈbrek.fəst/', 'bữa sáng', 'Is breakfast included?'],
+    ['key card', '/ˈkiː kɑːrd/', 'thẻ mở cửa phòng', 'My key card isn’t working.'],
+    ['luggage', '/ˈlʌɡ.ɪdʒ/', 'hành lý', 'Could I leave my luggage here?']
+  ],
+  [
+    ['update', '/ˈʌp.deɪt/', 'thông tin cập nhật', 'Here’s a quick update on the project.'],
+    ['blocker', '/ˈblɑː.kɚ/', 'vướng mắc cản tiến độ', 'We have one blocker to resolve today.'],
+    ['deadline', '/ˈded.laɪn/', 'hạn chót', 'We can still meet the deadline.'],
+    ['clarify', '/ˈkler.ə.faɪ/', 'làm rõ', 'Could you clarify that requirement?'],
+    ['follow up', '/ˌfɑː.loʊ ˈʌp/', 'trao đổi tiếp để làm rõ', 'I’ll follow up with the client this afternoon.']
+  ]
+];
+const stages = ['Từ vựng cốt lõi', 'Mẫu câu tự nhiên', 'Giao tiếp cơ bản', 'Giao tiếp chuyên sâu'];
+const stageHints = ['Nghe và đọc thử', 'Luyện nhại giọng', 'Đóng vai theo mẫu', 'Trả lời câu hỏi mở'];
 const topics = document.querySelector('#topics');
 const panel = document.querySelector('#lesson');
 const progress = document.querySelector('#progress');
@@ -65,6 +96,29 @@ function normalize(text) {
   return text.toLowerCase().replace(/i['’]d/g, 'i would').replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, ' ');
 }
 
+function practice(parent, target, status) {
+  const control = button(parent, 'Đọc thử', () => {
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Speech) { status.textContent = 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói.'; return; }
+    recognition?.abort();
+    const session = new Speech();
+    const activeVersion = version;
+    session.lang = 'en-US';
+    session.onresult = event => {
+      if (version !== activeVersion || recognition !== session) return;
+      const heard = event.results[0][0].transcript;
+      status.textContent = 'Máy nghe: ' + heard + '. ' + (normalize(heard) === normalize(target) ? 'Khớp mẫu.' : 'Nghe mẫu rồi thử lại.');
+    };
+    session.onerror = () => {
+      if (version === activeVersion && recognition === session) status.textContent = 'Chưa nhận dạng được. Hãy kiểm tra micro rồi thử lại.';
+    };
+    session.onend = () => { if (recognition === session) recognition = undefined; };
+    try { session.start(); recognition = session; status.textContent = 'Đang nghe…'; }
+    catch { status.textContent = 'Không mở được micro.'; }
+  });
+  control.setAttribute('aria-label', 'Đọc thử: ' + target);
+}
+
 function correction(text) {
   const rules = [
     [/\bI am agree\b/i, 'I agree'],
@@ -83,19 +137,31 @@ function render() {
   recognition = undefined;
   window.speechSynthesis?.cancel();
   panel.replaceChildren();
+  topicButtons.forEach((control, index) => control.setAttribute('aria-pressed', index === Number(topics.value)));
   tabButtons.forEach((control, index) => control.setAttribute('aria-pressed', index === stage));
-  const [name, words, lines, discussion] = lessons[Number(topics.value)];
+  const [name, , lines, discussion] = lessons[Number(topics.value)];
   add(panel, 'h2', stages[stage] + ' · ' + name);
   progress.textContent = 'Đã hoàn thành ' + completed.size + '/' + lessons.length * stages.length + ' phần trên thiết bị này.';
   if (stage < 2) {
-    const items = stage === 0 ? words.map(word => word.split('|')) : lines.map(([, line, meaning]) => [line, meaning]);
+    const items = stage === 0 ? cards[Number(topics.value)] : lines.map(([, line, meaning]) => [line, '', meaning]);
     const list = add(panel, 'ul', '');
-    for (const [english, vietnamese] of items) {
+    list.className = 'lesson-cards';
+    add(panel, 'p', '');
+    for (const [english, ipa, vietnamese, example] of items) {
       const item = add(list, 'li', '');
-      add(item, 'strong', english);
-      add(item, 'span', ' — ' + vietnamese + ' ');
-      button(item, 'Nghe mẫu', () => speak(english));
+      add(item, 'h3', english).lang = 'en';
+      if (ipa) add(item, 'span', ipa).className = 'ipa';
+      add(item, 'p', vietnamese);
+      if (example) add(item, 'blockquote', example).lang = 'en';
+      const actions = add(item, 'div', '');
+      actions.className = 'row';
+      button(actions, 'Nghe mẫu', () => speak(english));
+      if (example) button(actions, 'Nghe câu', () => speak(example));
+      const status = add(item, 'p', '');
+      status.setAttribute('aria-live', 'polite');
+      practice(actions, english, status);
     }
+    add(panel, 'p', 'Đọc thử so sánh lời nhận dạng với mẫu. Kết quả phụ thuộc vào micro và trình duyệt.').className = 'speech-note';
     button(panel, 'Hoàn thành phần này', () => { save(); stage++; turn = 0; render(); }).className = 'primary';
     return;
   }
@@ -169,4 +235,11 @@ topics.addEventListener('change', () => { turn = 0; render(); });
 const tabButtons = stages.map((name, index) => button(document.querySelector('nav'), name, () => {
   stage = index; turn = 0; render();
 }));
+tabButtons.forEach((control, index) => add(control, 'small', stageHints[index]));
+const topicButtons = lessons.map(([name], index) => button(document.querySelector('#topic-buttons'), name, () => {
+  topics.value = String(index);
+  turn = 0;
+  render();
+}));
 render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
