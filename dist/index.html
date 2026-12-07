@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123e39">
+<title>Englit · Luyện nói tiếng Anh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f1;color:#18332d;font:1rem system-ui,sans-serif}header{background:#123e39;color:#fff;padding:2.5rem max(5vw,calc((100vw - 56rem)/2));}header strong{color:#aef3c5;letter-spacing:.13em}h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4rem 0}header p{margin:0;color:#e2eee8}main{width:min(90%,56rem);margin:1.5rem auto}nav,.row{display:flex;flex-wrap:wrap;gap:.6rem}nav{margin:1rem 0}button,select,input{font:inherit;border:1px solid #9cb9ad;border-radius:.7rem;padding:.75rem;background:white;color:inherit}button{cursor:pointer}button:hover{background:#dceee5}button[aria-pressed=true],button.primary{background:#19664e;color:white}article{background:white;border:1px solid #c7ded5;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}li{padding:.65rem 0}small{font-size:.875rem}#answer{flex:1;min-width:12rem}#feedback{white-space:pre-wrap}label{display:inline-block;margin-right:.6rem}h2{margin-top:0}
+</style>
+<header><strong>ENGLIT</strong><h1>Luyện nói tiếng Anh</h1><p>Học theo tình huống, nghe câu mẫu và tập phản xạ.</p></header>
+<main>
+<label for="topics">Chủ đề</label><select id="topics"></select>
+<nav aria-label="Cấp độ luyện tập"></nav>
+<article id="lesson"></article>
+<p id="progress"></p>
+</main>
+<script type="module" src="./app.js"></script>
+</html>
