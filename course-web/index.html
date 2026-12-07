@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f2e">
+  <title>Englit · Lộ trình giao tiếp và xem phim</title>
+  <link rel="stylesheet" href="./course.css">
+</head>
+<body>
+  <a class="skip" href="#main">Đến nội dung học</a>
+  <header class="top">
+    <div class="top-inner">
+      <a href="./" class="brand"><span class="brand-icon" aria-hidden="true">E</span><span>Englit<small>Lộ trình nghe và nói</small></span></a>
+      <div class="top-actions">
+        <button id="tutor" type="button" aria-pressed="false">Gia sư AI: Tắt</button>
+        <button id="settings" type="button">Giọng đọc</button>
+      </div>
+    </div>
+  </header>
+  <p id="notice" class="shell notice" role="status" hidden></p>
+  <main class="shell" id="main">
+    <nav class="tabs" aria-label="Khu vực luyện tập">
+      <button type="button" data-view="path" aria-pressed="true">Lộ trình</button>
+      <button type="button" data-view="review" aria-pressed="false">Ôn cụm từ</button>
+      <button type="button" data-view="film" aria-pressed="false">Xem phim</button>
+    </nav>
+    <div id="view" aria-busy="true"><p>Đang tải lộ trình…</p></div>
+    <noscript>Bật JavaScript để học với Englit.</noscript>
+  </main>
+  <dialog id="preferences">
+    <form method="dialog">
+      <h2>Giọng đọc</h2>
+      <label for="voice">Chọn giọng</label><select id="voice"><option value="">Giọng mặc định</option></select>
+      <label for="speed">Tốc độ phát</label><select id="speed"><option value=".75">0,75× · Chậm</option><option value=".9">0,9× · Vừa</option><option value="1">1× · Bình thường</option><option value="1.15">1,15× · Nhanh hơn</option></select>
+      <div class="row"><button type="button" id="preview-voice">Nghe thử</button><button class="primary">Đóng</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./course-app.mjs"></script>
+</body>
+</html>

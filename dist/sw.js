@@ -1,5 +1,5 @@
-const name = 'englit-lessons-v3';
-const assets = ['./', './app.js', './coach.css', './manifest.webmanifest', './icon.svg'];
+const name = 'englit-local-v20';
+const assets = ['./', './app.js', './lessons.mjs', './extra-lessons.js', './study.mjs', './course.mjs', './coach.css', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(name).then(cache => cache.addAll(assets)));
 });
