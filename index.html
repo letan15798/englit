@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<title>SpeakAI Coach · Luyện nói tiếng Anh</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f1;color:#18332d;font:1rem system-ui,sans-serif}header{background:#123e39;color:#fff;padding:2.5rem max(5vw,calc((100vw - 56rem)/2));}header strong{color:#aef3c5;letter-spacing:.13em}h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4rem 0}header p{margin:0;color:#e2eee8}main{width:min(90%,56rem);margin:1.5rem auto}nav,.row{display:flex;flex-wrap:wrap;gap:.6rem}nav{margin:1rem 0}button,select,input{font:inherit;border:1px solid #9cb9ad;border-radius:.7rem;padding:.75rem;background:white;color:inherit}button{cursor:pointer}button:hover{background:#dceee5}button[aria-pressed=true],button.primary{background:#19664e;color:white}article{background:white;border:1px solid #c7ded5;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}li{padding:.65rem 0}small{font-size:.875rem}#answer{flex:1;min-width:12rem}#feedback{white-space:pre-wrap}label{display:inline-block;margin-right:.6rem}h2{margin-top:0}
+</style>
+<style>
+body{background:#eff3fa;color:#17233d}header{background:#172743}header strong{color:#a9c6ff}header p{color:#dfebff}.topics{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{text-align:left;font-weight:650}nav small{display:block;margin-top:.25rem;font-weight:400}button,select,input,article{border-color:#bccae0}button[aria-pressed=true],button.primary{background:#244fa6;color:white}button:hover{background:#e4ecfd}.lesson-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;padding:0;list-style:none}.lesson-cards li{border:1px solid #d4dff1;background:#f7faff;border-radius:.8rem;padding:1rem}.lesson-cards h3{margin:0}.ipa{color:#475c82}.lesson-cards .row{margin-top:.75rem}.lesson-cards button{padding:.55rem}.lesson-cards p{margin:.55rem 0}.lesson-cards blockquote{margin:.75rem 0;font-style:italic}.speech-note{font-size:.9rem;color:#475c82}@media(max-width:650px){nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="./coach.css">
+<header><div class="header-inner"><div class="brand"><span class="brand-icon" aria-hidden="true">🎙</span><div><h1>SpeakAI<span> Coach</span></h1><p>Luyện nghe và giao tiếp qua 4 cấp độ</p></div></div><div class="row header-actions"><button id="tutor" type="button" aria-pressed="false">Gia sư AI: Tắt</button><button id="auto" type="button">♬ Tự đọc: Bật</button><button id="settings" type="button">⚙ Cài đặt</button></div></div><p id="tutor-notice" role="status" hidden></p></header>
+<main>
+<p id="voice-notice" role="status" hidden></p>
+<div class="workspace-tabs" role="group" aria-label="Không gian học">
+  <button type="button" id="view-learn" aria-pressed="true">Bài học</button>
+  <button type="button" id="view-review" aria-pressed="false">Ôn tập</button>
+  <button type="button" id="view-progress" aria-pressed="false">Tiến độ</button>
+  <button type="button" id="view-roadmap" aria-pressed="false" aria-controls="study-roadmap">Lộ trình nghe nói</button>
+  <button type="button" id="view-baby" aria-pressed="false" aria-controls="study-baby">👶 Nói với bé</button>
+  <button type="button" id="view-lectures" aria-pressed="false" aria-controls="study-lectures">Bài giảng đặt câu tiếng anh dễ dàng</button>
+  <button type="button" id="view-communication" aria-pressed="false" aria-controls="study-communication">Bài giảng Tiếng Anh Giao Tiếp Dễ Dàng</button>
+</div>
+<section class="today-panel" aria-label="Luyện tập hôm nay">
+  <div class="today-copy">
+    <span class="today-label">Kế hoạch hôm nay</span>
+    <h2 id="today-title">Tiếp tục luyện nói</h2>
+    <p id="today-description"></p>
+    <button type="button" class="primary today-start" id="resume-lesson">Bắt đầu luyện</button>
+  </div>
+  <div class="today-metrics">
+    <div class="daily-meter"><label for="daily-meter">Mục tiêu trong ngày</label><strong id="today-count"></strong><progress id="daily-meter" max="3" value="0"></progress></div>
+    <div class="today-tile"><strong id="today-streak">0</strong><span>Ngày học liên tiếp</span></div>
+    <div class="today-tile"><strong id="today-due">0</strong><span>Thẻ đến hạn ôn</span></div>
+  </div>
+</section>
+<section class="topic-panel" id="topic-panel">
+<div class="topic-heading"><strong>Bước 1: Chọn chủ đề luyện tập</strong><span id="current-topic"></span></div>
+<label class="topic-search" for="topic-filter">Tìm chủ đề <input id="topic-filter" type="search" placeholder="Cà phê, sân bay, họp công việc…"></label>
+<select id="topics" aria-label="Chủ đề luyện tập" hidden></select>
+<div class="topics" id="topic-buttons"></div>
+<form id="custom-topic" class="row"><input name="topic" maxlength="120" aria-label="Chủ đề tùy chỉnh" placeholder="Hoặc nhập chủ đề bất kỳ (VD: Phỏng vấn BA, Đàm phán lương, Đặt phòng khách sạn...)"><button class="primary">✦ Tạo bài học AI</button></form>
+<p id="topic-status" role="status" hidden></p>
+</section>
+<nav aria-label="Cấp độ học"></nav>
+<article id="lesson"></article>
+<p id="progress"></p>
+<section id="study-review" class="study-panel" hidden></section>
+<section id="study-progress" class="study-panel" hidden></section>
+<section id="study-roadmap" class="study-panel" aria-labelledby="roadmap-title" hidden></section>
+<section id="study-baby" class="study-panel" aria-labelledby="baby-title" hidden></section>
+<section id="study-lectures" class="study-panel" aria-labelledby="lecture-title" hidden>
+  <h2 id="lecture-title">Bài giảng đặt câu tiếng anh dễ dàng</h2>
+  <p>Cô Dung English · 20 video</p>
+  <div class="lecture-video" id="lecture-video">
+    <iframe id="lecture-player" class="lecture-frame" title="Trình phát video YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div class="lecture-video-caption">
+      <h3 id="lecture-video-title"></h3>
+      <a id="lecture-video-link" target="_blank" rel="noopener noreferrer">Mở bài này trên YouTube</a>
+    </div>
+  </div>
+  <ol class="playlist-list" id="lecture-list">
+    <li><a href="https://www.youtube.com/watch?v=IyKx4_23bYI&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=1" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 01</span><span class="playlist-duration">11:47</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=4-Vwm64lJY8&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=2" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 02</span><span class="playlist-duration">12:59</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=0G8SjtwFFTo&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=3" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 03</span><span class="playlist-duration">11:15</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=NHepyZKtTMI&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=4" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 04</span><span class="playlist-duration">10:13</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=eLL5dBB9yYs&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=5" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 05</span><span class="playlist-duration">15:23</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=_gO8X27HjlM&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=6" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 06</span><span class="playlist-duration">9:41</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=0PLlt3DSz04&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=7" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 07</span><span class="playlist-duration">14:55</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=mgbac121ybQ&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=8" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 08</span><span class="playlist-duration">26:59</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=HO59yBmsfXw&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=9" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 09</span><span class="playlist-duration">22:54</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=VRfAMDYKhkY&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=10" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 10</span><span class="playlist-duration">21:11</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=oP7OPdzqnDY&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=11" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 11</span><span class="playlist-duration">14:10</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=53QApWGEv1A&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=12" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 12</span><span class="playlist-duration">13:18</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=fdjZXAPLTsI&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=13" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 13</span><span class="playlist-duration">12:20</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=LTThkpdOFF8&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=14" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 14</span><span class="playlist-duration">13:13</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=O1zfzw0fE5Q&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=15" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 15</span><span class="playlist-duration">11:07</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=QVehDTz8zic&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=16" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 16</span><span class="playlist-duration">11:24</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=ZgS4Tsge-gE&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=17" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 17</span><span class="playlist-duration">17:01</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=DiztwAi24fQ&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=18" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 18</span><span class="playlist-duration">19:22</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=kv8gn_vej8w&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=19" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 19</span><span class="playlist-duration">17:45</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=4h16kBxKEZM&amp;list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur&amp;index=20" target="_blank" rel="noopener noreferrer"><span>EES VIDEO Lesson 20</span><span class="playlist-duration">15:51</span></a></li>
+  </ol>
+  <a href="https://www.youtube.com/playlist?list=PLrlk5bprEdrSbWsYPTaikYe4wheJJ-Nur" target="_blank" rel="noopener noreferrer">Mở cả playlist trên YouTube</a>
+</section>
+<section id="study-communication" class="study-panel" aria-labelledby="communication-title" hidden>
+  <h2 id="communication-title">Bài giảng Tiếng Anh Giao Tiếp Dễ Dàng</h2>
+  <p>Cô Dung English · 25 video</p>
+  <div class="lecture-video">
+    <iframe id="communication-player" class="lecture-frame" title="Trình phát video YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div class="lecture-video-caption">
+      <h3 id="communication-video-title"></h3>
+      <a id="communication-video-link" target="_blank" rel="noopener noreferrer">Mở bài này trên YouTube</a>
+    </div>
+  </div>
+  <ol class="playlist-list" id="communication-list">
+    <li><a href="https://www.youtube.com/watch?v=SkqjlqPXmyo&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=1" target="_blank" rel="noopener noreferrer"><span>Video Lesson 1 A</span><span class="playlist-duration">11:12</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=pvQl4dZVZtI&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=2" target="_blank" rel="noopener noreferrer"><span>Video Lesson 1 B</span><span class="playlist-duration">9:16</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=YBnoIU2Gnng&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=3" target="_blank" rel="noopener noreferrer"><span>Video Lesson 2 A</span><span class="playlist-duration">25:54</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=Le2-KyU_OH4&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=4" target="_blank" rel="noopener noreferrer"><span>Video Lesson 2 B</span><span class="playlist-duration">17:13</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=WcdkVJkri1E&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=5" target="_blank" rel="noopener noreferrer"><span>Video Lesson 3 A</span><span class="playlist-duration">18:51</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=y_mQAwbHhcQ&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=6" target="_blank" rel="noopener noreferrer"><span>Video Lesson 3 B</span><span class="playlist-duration">14:59</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=qLSm3cCT5LQ&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=7" target="_blank" rel="noopener noreferrer"><span>Video Lesson 4 A</span><span class="playlist-duration">12:05</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=a4UQ0AOjAIQ&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=8" target="_blank" rel="noopener noreferrer"><span>Video Lesson 4 B</span><span class="playlist-duration">13:02</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=y04_E1M-Js4&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=9" target="_blank" rel="noopener noreferrer"><span>Video Lesson 4 C</span><span class="playlist-duration">10:01</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=145wDFcLblA&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=10" target="_blank" rel="noopener noreferrer"><span>Video Lesson 5 A</span><span class="playlist-duration">13:05</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=Q1foV9_ePXg&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=11" target="_blank" rel="noopener noreferrer"><span>Video Lesson 5 B</span><span class="playlist-duration">11:46</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=k-2qIzVfkfc&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=12" target="_blank" rel="noopener noreferrer"><span>Video Lesson 6 A</span><span class="playlist-duration">23:10</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=NYyaalZs0us&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=13" target="_blank" rel="noopener noreferrer"><span>Video Lesson 6 B</span><span class="playlist-duration">15:27</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=YuAoK-WebZI&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=14" target="_blank" rel="noopener noreferrer"><span>Video Lesson 7 A</span><span class="playlist-duration">19:56</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=SZCrrw7MZaw&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=15" target="_blank" rel="noopener noreferrer"><span>Video Lesson 7 B</span><span class="playlist-duration">12:02</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=lBxOuuSCw7Q&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=16" target="_blank" rel="noopener noreferrer"><span>Video Lesson 8 A</span><span class="playlist-duration">14:45</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=nVW0SZgRsoM&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=17" target="_blank" rel="noopener noreferrer"><span>Video Lesson 8 B</span><span class="playlist-duration">12:47</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=VXlVr6sX6Qk&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=18" target="_blank" rel="noopener noreferrer"><span>Video Lesson 9 A</span><span class="playlist-duration">16:50</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=FF4d9LRr4zY&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=19" target="_blank" rel="noopener noreferrer"><span>Video Lesson 9 B</span><span class="playlist-duration">11:29</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=bXPVbq0dBok&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=20" target="_blank" rel="noopener noreferrer"><span>Video Lesson 10 A</span><span class="playlist-duration">16:54</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=ylPXH38Tbso&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=21" target="_blank" rel="noopener noreferrer"><span>Video Lesson 10 B</span><span class="playlist-duration">11:27</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=byBQ3Dm5b9U&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=22" target="_blank" rel="noopener noreferrer"><span>Video Lesson 11 A</span><span class="playlist-duration">15:47</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=9CMjDSpaps4&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=23" target="_blank" rel="noopener noreferrer"><span>Video Lesson 11 B</span><span class="playlist-duration">10:57</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=fGMRtB_lonI&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=24" target="_blank" rel="noopener noreferrer"><span>Video Lesson 12 A</span><span class="playlist-duration">17:36</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=o0wN8t51cP8&amp;list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3&amp;index=25" target="_blank" rel="noopener noreferrer"><span>Video Lesson 12 B</span><span class="playlist-duration">11:42</span></a></li>
+  </ol>
+  <a href="https://www.youtube.com/playlist?list=PLrlk5bprEdrT0sS386EjIM-UbdLjR1Yb3" target="_blank" rel="noopener noreferrer">Mở cả playlist trên YouTube</a>
+</section>
+<details id="phone-help"><summary>Dùng trên điện thoại và kiểm tra micro</summary>
+<p>Kết nối cùng Wi‑Fi với máy tính chạy Englit. Mở địa chỉ HTTPS LAN mà máy chủ in ra, rồi cài chứng chỉ Englit trên điện thoại và chọn tin cậy chứng chỉ. Sau đó mở lại link và cho phép micro.</p>
+<p>Nếu mở từ máy tính, xem địa chỉ Wi‑Fi trong cửa sổ chạy Englit. Nếu đã mở từ địa chỉ Wi‑Fi, bạn có thể sao chép link này sang thiết bị khác.</p>
+<div class="row"><button id="copy-link" type="button">Sao chép link hiện tại</button><button id="check-mic" type="button">Kiểm tra micro</button></div>
+<p id="device-status" role="status"></p>
+</details>
+</main>
+<dialog id="preferences">
+  <h2>Cài đặt Giọng đọc &amp; AI cục bộ</h2>
+  <form method="dialog">
+    <div class="row voice-setting"><label for="voice-choice">Giọng đọc</label><select id="voice-choice"><option value="">Mặc định</option></select><button id="voice-preview" type="button">Nghe thử giọng</button></div>
+    <p id="voice-status" role="status"></p>
+    <div class="row voice-setting"><label for="rate">Tốc độ giọng đọc</label><select id="rate"><option value=".75">0.75x (Chậm)</option><option value="1" selected>1.0x (Chuẩn)</option><option value="1.2">1.2x (Nhanh)</option></select></div>
+    <button>Lưu cài đặt</button>
+  </form>
+  <p id="ai-status" role="status"></p>
+</dialog>
+<script type="module" src="./app.js"></script>
+</html>

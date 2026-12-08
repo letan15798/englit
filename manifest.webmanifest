@@ -1,0 +1,9 @@
+{
+  "name": "Englit · Luyện nói tiếng Anh",
+  "short_name": "Englit",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eff3fa",
+  "theme_color": "#172743",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}]
+}
