@@ -1,4 +1,4 @@
-export const babyLessons = [
+const rawLessons = [
   {
     id: 'brush-teeth', group: 'Sinh hoạt hàng ngày', title: 'Đánh răng',
     phrases: [
@@ -58,6 +58,126 @@ export const babyLessons = [
       ["Ba", "Who's that? That's you! So pretty today!", "Ai đây? Đó là con! Hôm nay đẹp quá!"]
     ],
     chunk: "Good morning, baby", meaning: "Chào buổi sáng con yêu"
+  },
+  {
+    id: 'morning-chat', group: 'Sinh hoạt hàng ngày', title: 'Trò chuyện sáng thức dậy',
+    phrases: [
+      ["Wow, you're up so early!", "/waʊ jʊr ʌp soʊ ˈɜːrli/", "Wow, con dậy sớm quá!"],
+      ["Come lie down with Mommy.", "/kʌm laɪ daʊn wɪð ˈmɑːmi/", "Lên đây nằm với mẹ nào."],
+      ["What's in your hand?", "/wʌts ɪn jɔːr hænd/", "Con đang cầm cái gì trên tay đấy?"],
+      ["Can Mommy borrow it for a bit?", "/kæn ˈmɑːmi ˈbɑːroʊ ɪt fɔːr ə bɪt/", "Cho mẹ mượn một chút được không?"],
+      ["Do you want the blanket?", "/duː juː wɑːnt ðə ˈblæŋkɪt/", "Con đắp chăn không?"],
+      ["Are you warm?", "/ɑːr juː wɔːrm/", "Con có ấm không?"],
+      ["Come here, Mommy will carry you.", "/kʌm hɪr ˈmɑːmi wɪl ˈkæri juː/", "Ra đây mẹ bế nào."],
+      ["Do you like it?", "/duː juː laɪk ɪt/", "Con có thích không?"],
+      ["What's that?", "/wʌts ðæt/", "Cái gì đấy?"],
+      ["Who gave you that?", "/huː ɡeɪv juː ðæt/", "Ai cho con đấy?"]
+    ],
+    scene: [
+      ["Mẹ", "Wow, you're up so early! Come lie down with Mommy.", "Wow, con dậy sớm quá! Lên đây nằm với mẹ nào."],
+      ["Mẹ", "What's in your hand? What's that?", "Con cầm gì trên tay đấy? Cái gì đấy?"],
+      ["Bé", "Teddy!", "Gấu bông!"],
+      ["Mẹ", "Who gave you that? Can Mommy borrow it for a bit?", "Ai cho con đấy? Cho mẹ mượn một chút được không?"],
+      ["Mẹ", "Do you want the blanket? Are you warm?", "Con đắp chăn không? Có ấm không?"],
+      ["Mẹ", "Come here, Mommy will carry you. Do you like it?", "Ra đây mẹ bế nào. Con có thích không?"],
+      ["Bé", "Yes!", "Có ạ!"]
+    ],
+    chunk: "What's that?", meaning: "Cái gì đấy?"
+  },
+  {
+    id: 'going-out', group: 'Sinh hoạt hàng ngày', title: 'Chuẩn bị đi chơi',
+    phrases: [
+      ["Where's your shirt?", "/wɛrz jɔːr ʃɜːrt/", "Áo của con đâu?"],
+      ["Put it on.", "/pʊt ɪt ɑːn/", "Con mặc vào."],
+      ["Where are your sandals?", "/wɛr ɑːr jɔːr ˈsændəlz/", "Dép của con đâu?"],
+      ["Put them on.", "/pʊt ðɛm ɑːn/", "Con xỏ vào."],
+      ["Come here, let Mommy tie your hair.", "/kʌm hɪr lɛt ˈmɑːmi taɪ jɔːr hɛr/", "Ra đây, mẹ buộc tóc cho."],
+      ["Let's go, hurry up!", "/lɛts ɡoʊ ˈhɜːri ʌp/", "Đi thôi, nhanh lên!"],
+      ["We're late.", "/wɪr leɪt/", "Muộn rồi."],
+      ["You can walk by yourself.", "/juː kæn wɔːk baɪ jɔːrˈsɛlf/", "Con tự đi đi."],
+      ["Why do you want Mommy to carry you?", "/waɪ duː juː wɑːnt ˈmɑːmi tuː ˈkæri juː/", "Sao lại muốn mẹ bế?"],
+      ["Press the elevator button.", "/prɛs ði ˈɛləveɪtər ˈbʌtən/", "Con ấn thang máy đi."],
+      ["Open.", "/ˈoʊpən/", "Mở ra."],
+      ["Close.", "/kloʊz/", "Đóng vào."],
+      ["Press number one.", "/prɛs ˈnʌmbər wʌn/", "Ấn tầng 1."],
+      ["We're here. Let's go!", "/wɪr hɪr lɛts ɡoʊ/", "Đến nơi rồi, đi thôi!"]
+    ],
+    scene: [
+      ["Mẹ", "Where's your shirt? Put it on.", "Áo của con đâu? Con mặc vào."],
+      ["Mẹ", "Where are your sandals? Put them on.", "Dép của con đâu? Con xỏ vào."],
+      ["Mẹ", "Come here, let Mommy tie your hair.", "Ra đây, mẹ buộc tóc cho."],
+      ["Mẹ", "Let's go, hurry up! We're late.", "Đi thôi, nhanh lên! Muộn rồi."],
+      ["Bé", "Mommy, carry me!", "Mẹ bế con!"],
+      ["Mẹ", "Why do you want Mommy to carry you? You can walk by yourself.", "Sao lại muốn mẹ bế? Con tự đi đi."],
+      ["Mẹ", "Press the elevator button. Press number one.", "Con ấn thang máy đi. Ấn tầng 1."],
+      ["Mẹ", "We're here. Let's go!", "Đến nơi rồi, đi thôi!"]
+    ],
+    chunk: "Let's go!", meaning: "Đi thôi!"
+  },
+  {
+    id: 'tie-hair', group: 'Sinh hoạt hàng ngày', title: 'Buộc tóc',
+    phrases: [
+      ["Can you bring Mommy the hair ties?", "/kæn juː brɪŋ ˈmɑːmi ðə hɛr taɪz/", "Con lấy giúp mẹ dây buộc tóc vào đây."],
+      ["Sit down, Mommy will tie your hair.", "/sɪt daʊn ˈmɑːmi wɪl taɪ jɔːr hɛr/", "Ngồi xuống mẹ buộc tóc cho nào."],
+      ["Can I have one hair tie, please?", "/kæn aɪ hæv wʌn hɛr taɪ pliːz/", "Cho mẹ xin một cái dây đi."],
+      ["Which color do you like?", "/wɪtʃ ˈkʌlər duː juː laɪk/", "Con thích dây màu nào?"],
+      ["Today, two blue ones, okay?", "/təˈdeɪ tuː bluː wʌnz oʊˈkeɪ/", "Nay buộc 2 dây màu xanh nhé."],
+      ["Turn this way, Mommy will tie it.", "/tɜːrn ðɪs weɪ ˈmɑːmi wɪl taɪ ɪt/", "Quay sang bên này, mẹ buộc cho."],
+      ["Okay, done!", "/oʊˈkeɪ dʌn/", "Ok rồi."],
+      ["Now the other side.", "/naʊ ði ˈʌðər saɪd/", "Bên tiếp theo."],
+      ["Look in the mirror.", "/lʊk ɪn ðə ˈmɪrər/", "Con soi gương đi."],
+      ["You look so pretty!", "/juː lʊk soʊ ˈprɪti/", "Trông xinh quá!"],
+      ["Who's so pretty?", "/huːz soʊ ˈprɪti/", "Ai mà xinh thế?"]
+    ],
+    scene: [
+      ["Mẹ", "Can you bring Mommy the hair ties?", "Con lấy giúp mẹ dây buộc tóc vào đây."],
+      ["Mẹ", "Sit down, Mommy will tie your hair. Which color do you like?", "Ngồi xuống mẹ buộc tóc cho nào. Con thích dây màu nào?"],
+      ["Bé", "Blue!", "Xanh ạ!"],
+      ["Mẹ", "Today, two blue ones, okay? Turn this way.", "Nay buộc 2 dây màu xanh nhé. Quay sang bên này."],
+      ["Mẹ", "Okay, done! Now the other side.", "Ok rồi. Bên tiếp theo."],
+      ["Mẹ", "Look in the mirror. Who's so pretty?", "Con soi gương đi. Ai mà xinh thế?"],
+      ["Bé", "Me!", "Con ạ!"]
+    ],
+    chunk: "Who's so pretty?", meaning: "Ai mà xinh thế?"
+  },
+  {
+    id: 'massage', group: 'Sinh hoạt hàng ngày', title: 'Massage cho bé',
+    phrases: [
+      ["Come here, lie down for a massage.", "/kʌm hɪr laɪ daʊn fɔːr ə məˈsɑːʒ/", "Ra đây, nằm xuống để massage cho."],
+      ["Massage time! Let's scratch your head.", "/məˈsɑːʒ taɪm lɛts skrætʃ jɔːr hɛd/", "Massage nào, gãi đầu nhé."],
+      ["Let me rub your head.", "/lɛt miː rʌb jɔːr hɛd/", "Xoa đầu nhé."],
+      ["Let me squeeze your shoulders.", "/lɛt miː skwiːz jɔːr ˈʃoʊldərz/", "Bóp vai nhé."],
+      ["Now a face massage.", "/naʊ ə feɪs məˈsɑːʒ/", "Massage mặt nào."],
+      ["All done! Time to sit up.", "/ɔːl dʌn taɪm tuː sɪt ʌp/", "Xong rồi, ngồi dậy thôi."]
+    ],
+    scene: [
+      ["Mẹ", "Come here, lie down for a massage.", "Ra đây, nằm xuống để massage cho."],
+      ["Mẹ", "Let's scratch your head. Let me rub your head.", "Gãi đầu nhé. Xoa đầu nhé."],
+      ["Bé", "Hehe!", "Hihi!"],
+      ["Mẹ", "Let me squeeze your shoulders. Now a face massage.", "Bóp vai nhé. Massage mặt nào."],
+      ["Mẹ", "All done! Time to sit up.", "Xong rồi, ngồi dậy thôi."]
+    ],
+    chunk: "Lie down for a massage", meaning: "Nằm xuống để massage"
+  },
+  {
+    id: 'which-hand', group: 'Chơi đùa', title: 'Oẳn tù tì & đoán tay',
+    phrases: [
+      ["Rock, paper, scissors!", "/rɑːk ˈpeɪpər ˈsɪzərz/", "Oẳn tù tì!"],
+      ["What will you show?", "/wʌt wɪl juː ʃoʊ/", "Ra cái gì?"],
+      ["Show this one!", "/ʃoʊ ðɪs wʌn/", "Ra cái này!"],
+      ["Which hand?", "/wɪtʃ hænd/", "Bên nào?"],
+      ["That's right!", "/ðæts raɪt/", "Đúng rồi!"],
+      ["Nope, nothing here!", "/noʊp ˈnʌθɪŋ hɪr/", "Không có đâu!"]
+    ],
+    scene: [
+      ["Mẹ", "Rock, paper, scissors! What will you show?", "Oẳn tù tì! Ra cái gì?"],
+      ["Bé", "This one!", "Cái này!"],
+      ["Mẹ", "Which hand? This one or this one?", "Bên nào? Bên này hay bên này?"],
+      ["Bé", "This one!", "Bên này!"],
+      ["Mẹ", "Nope, nothing here! Try again.", "Không có đâu! Đoán lại nào."],
+      ["Mẹ", "That's right! You found it!", "Đúng rồi! Con tìm thấy rồi!"]
+    ],
+    chunk: "Which hand?", meaning: "Bên nào?"
   },
   {
     id: 'eat-together', group: 'Sinh hoạt hàng ngày', title: 'Ăn cơm',
@@ -331,6 +451,14 @@ export const babySongs = [
       ['Round and round, round and round!', '/raʊnd ænd raʊnd raʊnd ænd raʊnd/', 'Tròn tròn, tròn tròn!'],
       ['The horn on the bus goes beep beep beep!', '/ðə hɔːrn ɑːn ðə bʌs ɡoʊz biːp biːp biːp/', 'Còi xe buýt kêu bíp bíp bíp!'],
       ['The doors on the bus go open and shut!', '/ðə dɔːrz ɑːn ðə bʌs ɡoʊ ˈoʊpən ænd ʃʌt/', 'Cửa xe buýt mở ra đóng vào!'],
+      ['The wipers on the bus go swish swish swish!', '/ðə ˈwaɪpərz ɑːn ðə bʌs ɡoʊ swɪʃ swɪʃ swɪʃ/', 'Cần gạt nước xe buýt gạt xoẹt xoẹt xoẹt!'],
+      ['The lights on the bus go blink blink blink!', '/ðə laɪts ɑːn ðə bʌs ɡoʊ blɪŋk blɪŋk blɪŋk/', 'Đèn xe buýt nhấp nháy nháy!'],
+      ['The driver on the bus says, "Move on back!"', '/ðə ˈdraɪvər ɑːn ðə bʌs sɛz muːv ɑːn bæk/', 'Bác tài xế nói: "Lùi vào trong nào!"'],
+      ['The people on the bus go up and down!', '/ðə ˈpiːpəl ɑːn ðə bʌs ɡoʊ ʌp ænd daʊn/', 'Mọi người trên xe nhún lên nhún xuống!'],
+      ['The babies on the bus go "Wah wah wah!"', '/ðə ˈbeɪbiz ɑːn ðə bʌs ɡoʊ wɑː wɑː wɑː/', 'Các em bé trên xe khóc oa oa oa!'],
+      ['The mommies on the bus go "Shh shh shh!"', '/ðə ˈmɑːmiz ɑːn ðə bʌs ɡoʊ ʃ ʃ ʃ/', 'Các mẹ trên xe dỗ suỵt suỵt suỵt!'],
+      ['The daddies on the bus go "I love you!"', '/ðə ˈdædiz ɑːn ðə bʌs ɡoʊ aɪ lʌv juː/', 'Các bố trên xe nói "Bố yêu con!"'],
+      ['All through the town!', '/ɔːl θruː ðə taʊn/', 'Khắp cả thị trấn!'],
     ]
   },
   {
@@ -372,10 +500,45 @@ export const babySongs = [
   },
 ];
 
+const groupOrder = [...new Set(rawLessons.map(l => l.group))];
+const playLessons =rawLessons.filter(l => l.group === 'Chơi đùa');
+export const babyLessons = rawLessons.flatMap(l => l.group !== 'Chơi đùa' ? [l] : l === playLessons[0] ? [{
+  id: 'play', group: 'Chơi đùa', title: 'Chơi đùa cùng bé',
+  phrases: playLessons.flatMap(p => p.phrases),
+  scene: playLessons.flatMap(p => p.scene),
+  chunk: "Let's play!", meaning: 'Mình chơi nào!'
+}] : []).sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group));
+
+export const babyBody = [
+  { en: 'Head', ipa: '/hɛd/', vi: 'Đầu', emoji: '🙆' },
+  { en: 'Hair', ipa: '/hɛr/', vi: 'Tóc', emoji: '💇' },
+  { en: 'Face', ipa: '/feɪs/', vi: 'Khuôn mặt', emoji: '🙂' },
+  { en: 'Eyes', ipa: '/aɪz/', vi: 'Mắt', emoji: '👀' },
+  { en: 'Ears', ipa: '/ɪrz/', vi: 'Tai', emoji: '👂' },
+  { en: 'Nose', ipa: '/noʊz/', vi: 'Mũi', emoji: '👃' },
+  { en: 'Mouth', ipa: '/maʊθ/', vi: 'Miệng', emoji: '👄' },
+  { en: 'Teeth', ipa: '/tiːθ/', vi: 'Răng', emoji: '🦷' },
+  { en: 'Tongue', ipa: '/tʌŋ/', vi: 'Lưỡi', emoji: '👅' },
+  { en: 'Cheeks', ipa: '/tʃiːks/', vi: 'Má', emoji: '😊' },
+  { en: 'Neck', ipa: '/nɛk/', vi: 'Cổ', emoji: '🧣' },
+  { en: 'Shoulders', ipa: '/ˈʃoʊldərz/', vi: 'Vai', emoji: '🤷' },
+  { en: 'Arms', ipa: '/ɑːrmz/', vi: 'Cánh tay', emoji: '💪' },
+  { en: 'Hands', ipa: '/hændz/', vi: 'Bàn tay', emoji: '👐' },
+  { en: 'Fingers', ipa: '/ˈfɪŋɡərz/', vi: 'Ngón tay', emoji: '🖐️' },
+  { en: 'Tummy', ipa: '/ˈtʌmi/', vi: 'Bụng', emoji: '🤰' },
+  { en: 'Back', ipa: '/bæk/', vi: 'Lưng', emoji: '🔙' },
+  { en: 'Bottom', ipa: '/ˈbɑːtəm/', vi: 'Mông', emoji: '🍑' },
+  { en: 'Legs', ipa: '/lɛɡz/', vi: 'Chân', emoji: '🦵' },
+  { en: 'Knees', ipa: '/niːz/', vi: 'Đầu gối', emoji: '🧎' },
+  { en: 'Feet', ipa: '/fiːt/', vi: 'Bàn chân', emoji: '🦶' },
+  { en: 'Toes', ipa: '/toʊz/', vi: 'Ngón chân', emoji: '👣' }
+];
+
 export const babyGroups = [...new Set(babyLessons.map(l => l.group))];
 export const babyVoiceTexts = [
   ...babyLessons.flatMap(l => [...l.phrases.map(p => p[0]), ...l.scene.map(s => s[1])]),
   ...babyColors.map(c => c.en),
   ...babyItems.flatMap(i => [i.en, i.sentence[0]]),
+  ...babyBody.map(b => b.en),
   ...babySongs.flatMap(s => s.lines.map(l => l[0]))
 ];

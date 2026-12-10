@@ -88,3 +88,6 @@ dialog{border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;color:#1e293b
 .baby-song-line{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;padding:.4rem .5rem;border-radius:.5rem;cursor:pointer;transition:background .15s}.baby-song-line:hover{background:#ede9fe}
 @media(max-width:640px){.baby-layout{grid-template-columns:1fr;gap:.75rem}.baby-menu{max-height:none;position:static;flex-direction:row;flex-wrap:wrap;padding:.5rem}.baby-menu-group{width:100%;margin:.35rem 0 .15rem}.baby-menu-item{white-space:normal;font-size:.8rem;padding:.4rem .5rem}}
 @media(max-width:700px){.today-panel{grid-template-columns:1fr;gap:1rem}}
+
+.baby-tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.baby-tap:active{background:#e4ecfd}
+.baby-reading{background:#fff3c4 !important;outline:2px solid #ecc94b;border-radius:.6rem}

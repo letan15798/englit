@@ -1,7 +1,7 @@
 import { lessons, cards, branchPrompts, sampleTexts, voicePreview } from './lessons.mjs';
 import { readStudy, recordActivity, dailyCount, streak, studyCardId, saveCard, dueCards, gradeCard } from './study.mjs';
 import { coursePhases, courseLessons } from './course.mjs';
-import { babyLessons, babyGroups, babyVoiceTexts, babyColors, babyItems, babySongs } from './baby.mjs';
+import { babyLessons, babyGroups, babyVoiceTexts, babyColors, babyItems, babySongs, babyBody } from './baby.mjs';
 const stages = ['Từ vựng cốt lõi', 'Mẫu câu tự nhiên', 'Giao tiếp cơ bản', 'Giao tiếp chuyên sâu'];
 const stageHints = ['Nghe & luyện phát âm từ', 'Nhại giọng (Shadowing)', 'Hội thoại bám sát mẫu câu', 'Mở rộng & góp ý câu trả lời'];
 const topics = document.querySelector('#topics');
@@ -168,6 +168,10 @@ function renderBaby() {
   itemBtn.type = 'button'; itemBtn.className = 'baby-menu-item';
   menuItems.push(itemBtn);
   itemBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); itemBtn.classList.add('active'); showItems(); };
+  const bodyBtn = add(menu, 'button', '🧒 Bộ phận cơ thể');
+  bodyBtn.type = 'button'; bodyBtn.className = 'baby-menu-item';
+  menuItems.push(bodyBtn);
+  bodyBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); bodyBtn.classList.add('active'); showItems('body'); };
   const songBtn = add(menu, 'button', '🎵 Bài hát thiếu nhi');
   songBtn.type = 'button'; songBtn.className = 'baby-menu-item';
   menuItems.push(songBtn);
@@ -177,10 +181,34 @@ function renderBaby() {
     detail.replaceChildren();
     add(detail, 'h3', lesson.title);
     add(detail, 'p', '🗝 ' + lesson.chunk + ' — ' + lesson.meaning).style.fontWeight = '600';
+    const autoBtn = add(detail, 'button', '▶ Đọc lần lượt');
+    autoBtn.type = 'button'; autoBtn.className = 'baby-quiz-btn';
     const phrases = add(detail, 'div', '');
     phrases.className = 'baby-phrases';
+    const rows = [];
+    let autoRun = 0;
+    const stopAuto = () => { autoRun++; autoBtn.textContent = '▶ Đọc lần lượt'; rows.forEach(r => r.classList.remove('baby-reading')); };
+    autoBtn.onclick = async () => {
+      if (autoBtn.textContent.startsWith('⏹')) return stopAuto();
+      const run = ++autoRun;
+      autoBtn.textContent = '⏹ Dừng đọc';
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const busy = () => (playingSample && !playingSample.paused && !playingSample.ended) || window.speechSynthesis?.speaking;
+      for (let i = 0; i < rows.length; i++) {
+        if (run !== autoRun || !autoBtn.isConnected) return;
+        rows.forEach(r => r.classList.remove('baby-reading'));
+        rows[i].classList.add('baby-reading');
+        rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        speak(lesson.phrases[i][0]);
+        await wait(400);
+        while (busy() && run === autoRun) await wait(200);
+        if (i < rows.length - 1) await wait(5000);
+      }
+      if (run === autoRun) stopAuto();
+    };
     for (const [en, ipa, vi] of lesson.phrases) {
       const row = add(phrases, 'div', '');
+      rows.push(row);
       row.className = 'baby-phrase';
       const left = add(row, 'div', '');
       left.className = 'baby-left';
@@ -189,20 +217,22 @@ function renderBaby() {
       const eng = add(topLine, 'span', en);
       eng.lang = 'en'; eng.className = 'baby-en';
       const listenBtn = add(topLine, 'button', '🔊');
-      listenBtn.className = 'baby-listen'; listenBtn.onclick = () => speak(en);
+      listenBtn.className = 'baby-listen';
       add(left, 'span', ipa).className = 'baby-ipa';
       add(row, 'span', vi).className = 'baby-vi';
+      row.classList.add('baby-tap'); row.onclick = () => speak(en);
     }
     const scene = add(detail, 'details', '');
     add(scene, 'summary', '🎬 Xem tình huống ba-con');
     for (const [speaker, en, vi] of lesson.scene) {
       const line = add(scene, 'div', '');
       line.className = 'baby-scene-line';
-      add(line, 'strong', speaker === 'Ba' ? '👨 Ba: ' : '👧 Bé: ');
+      add(line, 'strong', speaker === 'Ba' ? '👨 Ba: ' : speaker === 'Mẹ' ? '👩 Mẹ: ' : '👧 Bé: ');
       const eng = add(line, 'span', en);
       eng.lang = 'en';
       const sbtn = add(line, 'button', '🔊');
-      sbtn.className = 'baby-listen'; sbtn.onclick = () => speak(en);
+      sbtn.className = 'baby-listen';
+      line.classList.add('baby-tap'); line.onclick = () => speak(en);
       add(scene, 'p', vi).className = 'baby-vi';
     }
   }
@@ -231,16 +261,18 @@ function renderBaby() {
     }
   }
 
-  function showItems() {
+  function showItems(type = 'item') {
+    const body = type === 'body';
+    const list = body ? babyBody : babyItems;
     detail.replaceChildren();
-    add(detail, 'h3', '🏠 Vật dụng trong nhà — Household Items');
-    add(detail, 'p', 'Chạm vào từng vật dụng để nghe phát âm.');
-    const quizBtn = add(detail, 'button', '🧩 Bé tìm vật dụng');
+    add(detail, 'h3', body ? '🧒 Bộ phận cơ thể — Body Parts' : '🏠 Vật dụng trong nhà — Household Items');
+    add(detail, 'p', body ? 'Chạm vào từng bộ phận để nghe phát âm.' : 'Chạm vào từng vật dụng để nghe phát âm.');
+    const quizBtn = add(detail, 'button', body ? '🧩 Bé chỉ bộ phận' : '🧩 Bé tìm vật dụng');
     quizBtn.type = 'button'; quizBtn.className = 'baby-quiz-btn';
-    quizBtn.onclick = () => startQuiz(babyItems, 'item');
+    quizBtn.onclick = () => startQuiz(list, type);
     const grid = add(detail, 'div', '');
     grid.className = 'baby-color-grid';
-    for (const item of babyItems) {
+    for (const item of list) {
       const card = add(grid, 'div', '');
       card.className = 'baby-color-card';
       card.onclick = () => speak(item.en);
@@ -286,7 +318,7 @@ function renderBaby() {
 
   function startQuiz(items, type) {
     detail.replaceChildren();
-    const title = type === 'color' ? '🧩 Bé tìm màu' : '🧩 Bé tìm vật dụng';
+    const title = type === 'color' ? '🧩 Bé tìm màu' : type === 'body' ? '🧩 Bé chỉ bộ phận' : '🧩 Bé tìm vật dụng';
     add(detail, 'h3', title);
     const prompt = add(detail, 'div', '');
     prompt.className = 'baby-quiz-prompt';
@@ -294,7 +326,7 @@ function renderBaby() {
     grid.className = 'baby-quiz-grid';
     const backBtn = add(detail, 'button', '← Quay lại');
     backBtn.type = 'button'; backBtn.className = 'baby-quiz-btn';
-    backBtn.onclick = () => type === 'color' ? showColors() : showItems();
+    backBtn.onclick = () => type === 'color' ? showColors() : showItems(type);
     let score = 0, total = 0;
     const scoreEl = add(detail, 'p', '');
     scoreEl.className = 'baby-quiz-score';
@@ -1155,7 +1187,7 @@ document.querySelector('#check-mic').addEventListener('click', async event => {
     control.disabled = false;
   }
 });
-render();
+openView('baby');
 loadVoiceChoices();
-refreshAI().then(() => { if (configured) render(); });
+refreshAI().then(() => { if (configured && studyView === 'learn') render(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
