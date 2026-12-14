@@ -1,4 +1,4 @@
-const name = 'englit-local-v37';
+const name = 'englit-local-v38';
 const assets = ['./', './app.js', './lessons.mjs', './extra-lessons.js', './study.mjs', './course.mjs', './baby.mjs', './coach.css', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(name).then(cache => cache.addAll(assets)));
