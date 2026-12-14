@@ -201,6 +201,37 @@ const rawLessons = [
     chunk: "One more bite", meaning: "Thêm một miếng nữa"
   },
   {
+    id: 'bedtime-chat', group: 'Sinh hoạt hàng ngày', title: 'Trò chuyện trước khi đi ngủ',
+    phrases: [
+      ["It's bedtime now.", "/ɪts ˈbɛdtaɪm naʊ/", "Đến giờ đi ngủ rồi."],
+      ["Let's turn off the light.", "/lɛts tɜːrn ɔːf ðə laɪt/", "Mình tắt đèn nào."],
+      ["Which side do you want to lie on?", "/wɪtʃ saɪd duː juː wɑːnt tuː laɪ ɑːn/", "Con muốn quay bên nào?"],
+      ["This side or that side?", "/ðɪs saɪd ɔːr ðæt saɪd/", "Bên này hay bên kia?"],
+      ["Close your eyes. Mommy will sing for you.", "/kloʊz jɔːr aɪz ˈmɑːmi wɪl sɪŋ fɔːr juː/", "Nhắm mắt vào, mẹ hát cho con nghe nhé."],
+      ["What song do you want to hear?", "/wʌt sɔːŋ duː juː wɑːnt tuː hɪr/", "Con muốn nghe bài gì?"],
+      ["How about the duck song?", "/haʊ əˈbaʊt ðə dʌk sɔːŋ/", "Bài Con vịt được không?"],
+      ["It's ten o'clock. We have to go to sleep.", "/ɪts tɛn əˈklɑːk wiː hæv tuː ɡoʊ tuː sliːp/", "10 giờ rồi, chúng ta phải đi ngủ."],
+      ["Everyone is asleep.", "/ˈɛvriwʌn ɪz əˈsliːp/", "Mọi người ngủ hết rồi."],
+      ["All your friends are asleep too.", "/ɔːl jɔːr frɛndz ɑːr əˈsliːp tuː/", "Các bạn cũng ngủ hết rồi."],
+      ["Look! That house turned off the lights.", "/lʊk ðæt haʊs tɜːrnd ɔːf ðə laɪts/", "Con nhìn kìa! Nhà kia tắt điện rồi."],
+      ["Everyone is going to sleep. Let's go to sleep too.", "/ˈɛvriwʌn ɪz ˈɡoʊɪŋ tuː sliːp lɛts ɡoʊ tuː sliːp tuː/", "Mọi người đi ngủ rồi, chúng ta đi ngủ thôi."],
+      ["Tomorrow morning we'll wake up and play again.", "/təˈmɑːroʊ ˈmɔːrnɪŋ wiːl weɪk ʌp ænd pleɪ əˈɡɛn/", "Sáng mai dậy mình chơi tiếp nhé."],
+      ["Good night, sweetie.", "/ɡʊd naɪt ˈswiːti/", "Chúc con ngủ ngon."]
+    ],
+    scene: [
+      ["Mẹ", "It's bedtime now. Let's turn off the light.", "Đến giờ đi ngủ rồi. Mình tắt đèn nào."],
+      ["Mẹ", "Which side do you want to lie on? This side or that side?", "Con muốn quay bên nào? Bên này hay bên kia?"],
+      ["Bé", "This side!", "Bên này!"],
+      ["Mẹ", "Close your eyes. Mommy will sing for you. What song do you want to hear?", "Nhắm mắt vào, mẹ hát cho con nghe nhé. Con muốn nghe bài gì?"],
+      ["Mẹ", "How about the duck song?", "Bài Con vịt được không?"],
+      ["Bé", "Play more!", "Chơi nữa!"],
+      ["Mẹ", "It's ten o'clock. We have to go to sleep. Everyone is asleep. All your friends are asleep too.", "10 giờ rồi, chúng ta phải đi ngủ. Mọi người ngủ hết rồi. Các bạn cũng ngủ hết rồi."],
+      ["Mẹ", "Look! That house turned off the lights. Let's go to sleep too.", "Con nhìn kìa! Nhà kia tắt điện rồi. Chúng ta đi ngủ thôi."],
+      ["Mẹ", "Tomorrow morning we'll wake up and play again. Good night, sweetie.", "Sáng mai dậy mình chơi tiếp nhé. Chúc con ngủ ngon."]
+    ],
+    chunk: "It's bedtime now", meaning: "Đến giờ đi ngủ rồi"
+  },
+  {
     id: 'play-ball', group: 'Chơi đùa', title: 'Chơi bóng',
     phrases: [
       ["Let's play ball!", "/lɛts pleɪ bɔːl/", "Mình chơi bóng nào!"],
