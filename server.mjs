@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import { sampleTexts } from './dist/lessons.mjs';
 import { courseLessons, courseVoiceTexts } from './course-web/course.mjs';
+import { babyVoiceTexts } from './dist/baby.mjs';
 import { voiceCatalogFile, voicePath } from './voice-cache.mjs';
 
 const port = Number(process.env.ENGLIT_PORT || 4173);
@@ -50,12 +51,13 @@ const files = courseMode ? {
   '/study.mjs': ['study.mjs', 'text/javascript; charset=utf-8'],
   '/coach.css': ['coach.css', 'text/css; charset=utf-8'],
   '/course.mjs': ['../course-web/course.mjs', 'text/javascript; charset=utf-8'],
+  '/baby.mjs': ['baby.mjs', 'text/javascript; charset=utf-8'],
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json']
 };
 const staticRoot = new URL(courseMode ? './course-web/' : './dist/', import.meta.url);
-const allowedVoiceTexts = courseMode ? new Set([...sampleTexts, ...courseVoiceTexts]) : sampleTexts;
+const allowedVoiceTexts = courseMode ? new Set([...sampleTexts, ...courseVoiceTexts]) : new Set([...sampleTexts, ...babyVoiceTexts]);
 
 function rememberSpeech(texts) {
   for (const text of texts) {

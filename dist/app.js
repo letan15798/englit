@@ -1,6 +1,7 @@
 import { lessons, cards, branchPrompts, sampleTexts, voicePreview } from './lessons.mjs';
 import { readStudy, recordActivity, dailyCount, streak, studyCardId, saveCard, dueCards, gradeCard } from './study.mjs';
 import { coursePhases, courseLessons } from './course.mjs';
+import { babyLessons, babyGroups, babyVoiceTexts, babyColors, babyItems, babySongs, babyBody } from './baby.mjs';
 const stages = ['Từ vựng cốt lõi', 'Mẫu câu tự nhiên', 'Giao tiếp cơ bản', 'Giao tiếp chuyên sâu'];
 const stageHints = ['Nghe & luyện phát âm từ', 'Nhại giọng (Shadowing)', 'Hội thoại bám sát mẫu câu', 'Mở rộng & góp ý câu trả lời'];
 const topics = document.querySelector('#topics');
@@ -111,11 +112,12 @@ function openView(view) {
   reviewPanel.hidden = view !== 'review';
   progressPanel.hidden = view !== 'progress';
   roadmapPanel.hidden = view !== 'roadmap';
+  babyPanel.hidden = view !== 'baby';
   lecturesPanel.hidden = view !== 'lectures';
   communicationPanel.hidden = view !== 'communication';
   setLecturePlaylistOpen(view === 'lectures');
   setCommunicationPlaylistOpen(view === 'communication');
-  dashboardPanel.hidden = view === 'lectures' || view === 'communication' || view === 'roadmap';
+  dashboardPanel.hidden = view === 'lectures' || view === 'communication' || view === 'roadmap' || view === 'baby';
   for (const tab of views) tab.control.setAttribute('aria-pressed', String(tab.name === view));
   if (learning) render();
   if (view === 'review') {
@@ -124,6 +126,7 @@ function openView(view) {
     renderReview();
   }
   if (view === 'roadmap') renderRoadmap();
+  if (view === 'baby') renderBaby();
   if (view === 'progress') renderProgress();
   dashboard();
 }
@@ -131,6 +134,245 @@ function openView(view) {
 function updateCourseProgress() {
   const done = topicOrder.reduce((total, topic) => total + completedStages(topic).filter(Boolean).length, 0);
   progress.textContent = 'Đã hoàn thành ' + done + '/' + lessons.length * stages.length + ' phần có sẵn trên thiết bị này.';
+}
+
+function renderBaby() {
+  babyPanel.replaceChildren();
+  add(babyPanel, 'h2', '👶 Nói với bé');
+  const layout = add(babyPanel, 'div', '');
+  layout.className = 'baby-layout';
+  const menu = add(layout, 'nav', '');
+  menu.className = 'baby-menu';
+  const detail = add(layout, 'div', '');
+  detail.className = 'baby-detail';
+
+  const menuItems = [];
+  let currentGroup = '';
+  for (const lesson of babyLessons) {
+    if (lesson.group !== currentGroup) {
+      currentGroup = lesson.group;
+      add(menu, 'div', currentGroup).className = 'baby-menu-group';
+    }
+    const btn = add(menu, 'button', '📝 ' + lesson.title);
+    btn.type = 'button';
+    btn.className = 'baby-menu-item';
+    menuItems.push(btn);
+    btn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); btn.classList.add('active'); showLesson(lesson); };
+  }
+  add(menu, 'div', 'Từ vựng cho bé').className = 'baby-menu-group';
+  const colorBtn = add(menu, 'button', '🎨 Màu sắc');
+  colorBtn.type = 'button'; colorBtn.className = 'baby-menu-item';
+  menuItems.push(colorBtn);
+  colorBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); colorBtn.classList.add('active'); showColors(); };
+  const itemBtn = add(menu, 'button', '🏠 Vật dụng trong nhà');
+  itemBtn.type = 'button'; itemBtn.className = 'baby-menu-item';
+  menuItems.push(itemBtn);
+  itemBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); itemBtn.classList.add('active'); showItems(); };
+  const bodyBtn = add(menu, 'button', '🧒 Bộ phận cơ thể');
+  bodyBtn.type = 'button'; bodyBtn.className = 'baby-menu-item';
+  menuItems.push(bodyBtn);
+  bodyBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); bodyBtn.classList.add('active'); showItems('body'); };
+  const songBtn = add(menu, 'button', '🎵 Bài hát thiếu nhi');
+  songBtn.type = 'button'; songBtn.className = 'baby-menu-item';
+  menuItems.push(songBtn);
+  songBtn.onclick = () => { menuItems.forEach(b => b.classList.remove('active')); songBtn.classList.add('active'); showSongs(); };
+
+  function showLesson(lesson) {
+    detail.replaceChildren();
+    add(detail, 'h3', lesson.title);
+    add(detail, 'p', '🗝 ' + lesson.chunk + ' — ' + lesson.meaning).style.fontWeight = '600';
+    const autoBtn = add(detail, 'button', '▶ Đọc lần lượt');
+    autoBtn.type = 'button'; autoBtn.className = 'baby-quiz-btn';
+    const phrases = add(detail, 'div', '');
+    phrases.className = 'baby-phrases';
+    const rows = [];
+    let autoRun = 0;
+    const stopAuto = () => { autoRun++; autoBtn.textContent = '▶ Đọc lần lượt'; rows.forEach(r => r.classList.remove('baby-reading')); };
+    autoBtn.onclick = async () => {
+      if (autoBtn.textContent.startsWith('⏹')) return stopAuto();
+      const run = ++autoRun;
+      autoBtn.textContent = '⏹ Dừng đọc';
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const busy = () => (playingSample && !playingSample.paused && !playingSample.ended) || window.speechSynthesis?.speaking;
+      for (let i = 0; i < rows.length; i++) {
+        if (run !== autoRun || !autoBtn.isConnected) return;
+        rows.forEach(r => r.classList.remove('baby-reading'));
+        rows[i].classList.add('baby-reading');
+        rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        speak(lesson.phrases[i][0]);
+        await wait(400);
+        while (busy() && run === autoRun) await wait(200);
+        if (i < rows.length - 1) await wait(5000);
+      }
+      if (run === autoRun) stopAuto();
+    };
+    for (const [en, ipa, vi] of lesson.phrases) {
+      const row = add(phrases, 'div', '');
+      rows.push(row);
+      row.className = 'baby-phrase';
+      const left = add(row, 'div', '');
+      left.className = 'baby-left';
+      const topLine = add(left, 'span', '');
+      topLine.className = 'baby-en-line';
+      const eng = add(topLine, 'span', en);
+      eng.lang = 'en'; eng.className = 'baby-en';
+      const listenBtn = add(topLine, 'button', '🔊');
+      listenBtn.className = 'baby-listen';
+      add(left, 'span', ipa).className = 'baby-ipa';
+      add(row, 'span', vi).className = 'baby-vi';
+      row.classList.add('baby-tap'); row.onclick = () => speak(en);
+    }
+    const scene = add(detail, 'details', '');
+    add(scene, 'summary', '🎬 Xem tình huống ba-con');
+    for (const [speaker, en, vi] of lesson.scene) {
+      const line = add(scene, 'div', '');
+      line.className = 'baby-scene-line';
+      add(line, 'strong', speaker === 'Ba' ? '👨 Ba: ' : speaker === 'Mẹ' ? '👩 Mẹ: ' : '👧 Bé: ');
+      const eng = add(line, 'span', en);
+      eng.lang = 'en';
+      const sbtn = add(line, 'button', '🔊');
+      sbtn.className = 'baby-listen';
+      line.classList.add('baby-tap'); line.onclick = () => speak(en);
+      add(scene, 'p', vi).className = 'baby-vi';
+    }
+  }
+
+  function showColors() {
+    detail.replaceChildren();
+    add(detail, 'h3', '🎨 Màu sắc — Colors');
+    add(detail, 'p', 'Chạm vào từng màu để nghe phát âm.');
+    const quizBtn = add(detail, 'button', '🧩 Bé tìm màu');
+    quizBtn.type = 'button'; quizBtn.className = 'baby-quiz-btn';
+    quizBtn.onclick = () => startQuiz(babyColors, 'color');
+    const grid = add(detail, 'div', '');
+    grid.className = 'baby-color-grid';
+    for (const c of babyColors) {
+      const card = add(grid, 'div', '');
+      card.className = 'baby-color-card';
+      card.onclick = () => speak(c.en);
+      const swatch = add(card, 'div', '');
+      swatch.className = 'baby-color-swatch';
+      swatch.style.background = c.hex;
+      if (c.en === 'White' || c.en === 'Beige') swatch.style.border = '1px solid #cbd5e0';
+      add(swatch, 'span', c.emoji).style.fontSize = '1.5rem';
+      add(card, 'strong', c.en).className = 'baby-en';
+      add(card, 'span', c.ipa).className = 'baby-ipa';
+      add(card, 'span', c.vi).className = 'baby-vi';
+    }
+  }
+
+  function showItems(type = 'item') {
+    const body = type === 'body';
+    const list = body ? babyBody : babyItems;
+    detail.replaceChildren();
+    add(detail, 'h3', body ? '🧒 Bộ phận cơ thể — Body Parts' : '🏠 Vật dụng trong nhà — Household Items');
+    add(detail, 'p', body ? 'Chạm vào từng bộ phận để nghe phát âm.' : 'Chạm vào từng vật dụng để nghe phát âm.');
+    const quizBtn = add(detail, 'button', body ? '🧩 Bé chỉ bộ phận' : '🧩 Bé tìm vật dụng');
+    quizBtn.type = 'button'; quizBtn.className = 'baby-quiz-btn';
+    quizBtn.onclick = () => startQuiz(list, type);
+    const grid = add(detail, 'div', '');
+    grid.className = 'baby-color-grid';
+    for (const item of list) {
+      const card = add(grid, 'div', '');
+      card.className = 'baby-color-card';
+      card.onclick = () => speak(item.en);
+      const swatch = add(card, 'div', '');
+      swatch.className = 'baby-item-swatch';
+      add(swatch, 'span', item.emoji).style.fontSize = '2rem';
+      add(card, 'strong', item.en).className = 'baby-en';
+      add(card, 'span', item.ipa).className = 'baby-ipa';
+      add(card, 'span', item.vi).className = 'baby-vi';
+    }
+  }
+
+  function showSongs() {
+    detail.replaceChildren();
+    add(detail, 'h3', '🎵 Bài hát thiếu nhi — Nursery Rhymes');
+    add(detail, 'p', 'Những bài hát tiếng Anh bé yêu thích. Chạm vào từng dòng để nghe.');
+    for (const song of babySongs) {
+      const card = add(detail, 'div', '');
+      card.className = 'baby-song-card';
+      const header = add(card, 'div', '');
+      header.className = 'baby-song-header';
+      add(header, 'span', song.emoji).style.fontSize = '1.5rem';
+      add(header, 'h4', song.title);
+      const lyrics = add(card, 'div', '');
+      lyrics.className = 'baby-song-lyrics';
+      for (const [en, ipa, vi] of song.lines) {
+        const line = add(lyrics, 'div', '');
+        line.className = 'baby-song-line';
+        line.onclick = () => speak(en);
+        const left = add(line, 'div', '');
+        left.className = 'baby-left';
+        const topLine = add(left, 'span', '');
+        topLine.className = 'baby-en-line';
+        add(topLine, 'span', en).className = 'baby-en';
+        const btn = add(topLine, 'button', '🔊');
+        btn.className = 'baby-listen';
+        btn.onclick = (e) => { e.stopPropagation(); speak(en); };
+        add(left, 'span', ipa).className = 'baby-ipa';
+        add(line, 'span', vi).className = 'baby-vi';
+      }
+    }
+  }
+
+  function startQuiz(items, type) {
+    detail.replaceChildren();
+    const title = type === 'color' ? '🧩 Bé tìm màu' : type === 'body' ? '🧩 Bé chỉ bộ phận' : '🧩 Bé tìm vật dụng';
+    add(detail, 'h3', title);
+    const prompt = add(detail, 'div', '');
+    prompt.className = 'baby-quiz-prompt';
+    const grid = add(detail, 'div', '');
+    grid.className = 'baby-quiz-grid';
+    const backBtn = add(detail, 'button', '← Quay lại');
+    backBtn.type = 'button'; backBtn.className = 'baby-quiz-btn';
+    backBtn.onclick = () => type === 'color' ? showColors() : showItems(type);
+    let score = 0, total = 0;
+    const scoreEl = add(detail, 'p', '');
+    scoreEl.className = 'baby-quiz-score';
+
+    function pickRound() {
+      const shuffled = [...items].sort(() => Math.random() - 0.5);
+      const choices = shuffled.slice(0, Math.min(6, items.length));
+      const answer = choices[Math.floor(Math.random() * choices.length)];
+      prompt.textContent = '';
+      add(prompt, 'span', answer.vi + ' đâu? ').style.fontSize = '1.3rem';
+      add(prompt, 'span', '(' + answer.en + ')').className = 'baby-quiz-hint';
+      speakInBrowser('Where is ' + answer.en + '?', 0.9);
+      grid.replaceChildren();
+      for (const c of choices) {
+        const card = add(grid, 'div', '');
+        card.className = 'baby-quiz-card';
+        if (type === 'color') {
+          const swatch = add(card, 'div', '');
+          swatch.className = 'baby-color-swatch';
+          swatch.style.background = c.hex;
+          if (c.en === 'White' || c.en === 'Beige') swatch.style.border = '1px solid #cbd5e0';
+          add(swatch, 'span', c.emoji).style.fontSize = '1.5rem';
+        } else {
+          const swatch = add(card, 'div', '');
+          swatch.className = 'baby-item-swatch';
+          add(swatch, 'span', c.emoji).style.fontSize = '2rem';
+        }
+        card.onclick = () => {
+          total++;
+          if (c.en === answer.en) {
+            score++;
+            card.classList.add('quiz-correct');
+            scoreEl.textContent = '⭐ ' + score + '/' + total;
+            setTimeout(pickRound, 1000);
+          } else {
+            card.classList.add('quiz-wrong');
+            scoreEl.textContent = '⭐ ' + score + '/' + total;
+            setTimeout(() => card.classList.remove('quiz-wrong'), 600);
+          }
+        };
+      }
+    }
+    pickRound();
+  }
+
+  menuItems[0].click();
 }
 
 function renderRoadmap() {
@@ -738,6 +980,7 @@ const progressPanel = document.querySelector('#study-progress');
 const lecturesPanel = document.querySelector('#study-lectures');
 const communicationPanel = document.querySelector('#study-communication');
 const roadmapPanel = document.querySelector('#study-roadmap');
+const babyPanel = document.querySelector('#study-baby');
 const setLecturePlaylistOpen = setupPlaylist('lecture');
 const setCommunicationPlaylistOpen = setupPlaylist('communication');
 
@@ -782,7 +1025,7 @@ function setupPlaylist(prefix) {
 }
 
 const dashboardPanel = document.querySelector('.today-panel');
-const views = ['learn', 'review', 'progress', 'roadmap', 'lectures', 'communication'].map(name => {
+const views = ['learn', 'review', 'progress', 'roadmap', 'baby', 'lectures', 'communication'].map(name => {
   const control = document.querySelector('#view-' + name);
   control.addEventListener('click', () => openView(name));
   return { name, control };
@@ -944,7 +1187,7 @@ document.querySelector('#check-mic').addEventListener('click', async event => {
     control.disabled = false;
   }
 });
-render();
+openView('baby');
 loadVoiceChoices();
-refreshAI().then(() => { if (configured) render(); });
+refreshAI().then(() => { if (configured && studyView === 'learn') render(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
